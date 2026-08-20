@@ -1,0 +1,2442 @@
+HQ-CORE-A
+CSW-HQ-A#show run
+Building configuration...
+
+Current configuration : 19079 bytes
+!
+! Last configuration change at 07:58:59 UTC Tue Aug 18 2026 by AHMED
+!
+version 15.2
+service timestamps debug datetime msec
+service timestamps log datetime msec localtime show-timezone
+service password-encryption
+service compress-config
+!
+hostname CSW-HQ-A
+!
+boot-start-marker
+boot-end-marker
+!
+!
+logging buffered 65535 informational
+enable secret 5 $1$eCP4$sksLye6cyEt7QKlCqM9s1/
+!
+username AHMED privilege 15 secret 5 $1$RoLh$ASCwAAcO6NCx3LsMQwgDp1
+username ALI privilege 10 secret 5 $1$W1sl$bsNr181NodUcD/eREnRzy0
+username SOC privilege 5 secret 5 $1$0b58$aS7g7eS./Mh.yREZy9P.j/
+aaa new-model
+!
+!
+aaa authentication login default local
+!
+!
+!
+!
+!
+!
+aaa session-id common
+!
+!
+!
+!
+!
+!
+ip dhcp excluded-address 192.168.0.1 192.168.0.10
+ip dhcp excluded-address 192.168.0.129 192.168.0.139
+ip dhcp excluded-address 192.168.0.192 192.168.0.200
+ip dhcp excluded-address 192.168.1.1 192.168.1.4
+ip dhcp excluded-address 192.168.1.33 192.168.1.36
+ip dhcp excluded-address 192.168.1.49 192.168.1.52
+ip dhcp excluded-address 192.168.1.65 192.168.1.68
+ip dhcp excluded-address 192.168.0.92 192.168.0.126
+ip dhcp excluded-address 192.168.0.176 192.168.0.190
+ip dhcp excluded-address 192.168.0.239 192.168.0.254
+ip dhcp excluded-address 192.168.1.23 192.168.1.30
+ip dhcp excluded-address 192.168.1.44 192.168.1.46
+ip dhcp excluded-address 192.168.1.60 192.168.1.62
+!
+ip dhcp pool USER-VLAN10
+ network 192.168.0.0 255.255.255.128
+ default-router 192.168.0.1
+ dns-server 8.8.8.8
+!
+ip dhcp pool VOICE-VLAN15
+ network 192.168.0.128 255.255.255.192
+ default-router 192.168.0.129
+ dns-server 8.8.8.8
+!
+ip dhcp pool GUEST-VLAN20
+ network 192.168.0.192 255.255.255.192
+ default-router 192.168.0.193
+ dns-server 8.8.8.8
+!
+ip dhcp pool MANAG-VLAN25
+ network 192.168.1.0 255.255.255.224
+ default-router 192.168.1.1
+ dns-server 8.8.8.8
+!
+ip dhcp pool SERVERC-VLAN30
+ network 192.168.1.32 255.255.255.240
+ default-router 192.168.1.33
+ dns-server 8.8.8.8
+!
+ip dhcp pool SECURITY-VLAN35
+ network 192.168.1.48 255.255.255.240
+ default-router 192.168.1.49
+ dns-server 8.8.8.8
+!
+ip dhcp pool HR-VLAN40
+ network 192.168.1.64 255.255.255.248
+ default-router 192.168.1.65
+ dns-server 8.8.8.8
+!
+!
+no ip domain-lookup
+ip domain-name SECURECORP.LOCAL
+ip cef
+login block-for 120 attempts 3 within 60
+no ipv6 cef
+!
+!
+errdisable recovery cause storm-control
+!
+spanning-tree mode rapid-pvst
+spanning-tree extend system-id
+spanning-tree vlan 1-199,900,950 priority 24576
+!
+vlan internal allocation policy ascending
+!
+track 100 interface GigabitEthernet0/0 ip routing
+!
+!
+class-map match-all COPP-CLASS-NTP
+ match access-group name COPP-NTP
+class-map match-all COPP-CLASS-OSPF
+ match access-group name COPP-OSPF
+cl
+*Aug 18 07:59:35.809 UTC: %CDP-4-DUPLEX_MISMATCH: duplex mismatch discovered on                                               GigabitEthernet0/0 (not full duplex), with HQ-ED.ACCHQ2.local GigabitEthernet0/0                                               (full duplex).ass-map match-all COPP-CLASS-MGMT
+ match access-group name COPP-MANAGEMENT
+class-map match-all COPP-CLASS-ICMP
+ match access-group name COPP-ICMP
+class-map match-all COPP-CLASS-HSRP
+ match access-group name COPP-HSRP
+class-map match-all COPP-CLASS-DHCP
+ match access-group name COPP-DHCP
+!
+policy-map COPP-POLICY
+ class COPP-CLASS-OSPF
+  police 512000 8000 conform-action transmit  exceed-action drop
+ class COPP-CLASS-HSRP
+  police 256000 8000 conform-action transmit  exceed-action drop
+ class COPP-CLASS-MGMT
+  police 128000 8000 conform-action transmit  exceed-action drop
+ class COPP-CLASS-DHCP
+  police 128000 8000 conform-action transmit  exceed-action drop
+ class COPP-CLASS-ICMP
+  police 32000 8000 conform-action transmit  exceed-action drop
+ class COPP-CLASS-NTP
+  police 128000 8000 conform-action transmit  exceed-action drop
+ class class-default
+  police 32000 8000 conform-action transmit  exceed-action drop
+!
+!
+!
+!
+!
+!
+!
+!
+!
+!
+!
+!
+!
+!
+interface Port-channel10
+ switchport trunk encapsulation dot1q
+ switchport trunk native vlan 950
+ switchport mode trunk
+ switchport nonegotiate
+!
+interface GigabitEthernet0/1
+ switchport trunk encapsulation dot1q
+ switchport trunk native vlan 950
+ switchport mode trunk
+ switchport nonegotiate
+ media-type rj45
+ negotiation auto
+ channel-group 10 mode active
+!
+interface GigabitEthernet0/2
+ switchport trunk encapsulation dot1q
+ switchport trunk native vlan 950
+ switchport mode trunk
+ switchport nonegotiate
+ media-type rj45
+ negotiation auto
+ channel-group 10 mode active
+!
+interface GigabitEthernet0/3
+ switchport access vlan 900
+ switchport mode access
+ switchport nonegotiate
+ switchport port-security violation restrict
+ switchport port-security mac-address sticky
+ switchport port-security
+ shutdown
+ media-type rj45
+ negotiation auto
+!
+interface GigabitEthernet0/0
+ no switchport
+ ip address 192.168.60.2 255.255.255.252
+ ip ospf authentication message-digest
+ ip ospf message-digest-key 1 md5 7 032B683B203C046F
+ negotiation auto
+!
+interface GigabitEthernet1/0
+ switchport access vlan 900
+ switchport mode access
+ switchport nonegotiate
+ switchport port-security violation restrict
+ switchport port-security mac-address sticky
+ switchport port-security
+ shutdown
+ media-type rj45
+ negotiation auto
+!
+interface GigabitEthernet1/1
+ switchport access vlan 900
+ switchport mode access
+ switchport nonegotiate
+ switchport port-security violation restrict
+ switchport port-security mac-address sticky
+ switchport port-security
+ shutdown
+ media-type rj45
+ negotiation auto
+!
+interface GigabitEthernet1/2
+ switchport access vlan 900
+ switchport mode access
+ switchport nonegotiate
+ switchport port-security violation restrict
+ switchport port-security mac-address sticky
+ switchport port-security
+ shutdown
+ media-type rj45
+ negotiation auto
+!
+interface GigabitEthernet1/3
+ switchport access vlan 900
+ switchport mode access
+ switchport nonegotiate
+ switchport port-security violation restrict
+ switchport port-security mac-address sticky
+ switchport port-security
+ shutdown
+ media-type rj45
+ negotiation auto
+!
+interface GigabitEthernet2/0
+ switchport trunk encapsulation dot1q
+ switchport trunk native vlan 950
+ switchport mode trunk
+ switchport nonegotiate
+ media-type rj45
+ negotiation auto
+ spanning-tree guard root
+!
+interface GigabitEthernet2/1
+ switchport trunk encapsulation dot1q
+ switchport trunk native vlan 950
+ switchport mode trunk
+ switchport nonegotiate
+ media-type rj45
+ negotiation auto
+ spanning-tree guard root
+!
+interface GigabitEthernet2/2
+ switchport access vlan 900
+ switchport trunk encapsulation dot1q
+ switchport trunk native vlan 950
+ switchport mode trunk
+ switchport nonegotiate
+ switchport port-security violation restrict
+ switchport port-security mac-address sticky
+ switchport port-security
+ shutdown
+ media-type rj45
+ negotiation auto
+ spanning-tree guard root
+!
+interface GigabitEthernet2/3
+ switchport access vlan 900
+ switchport trunk encapsulation dot1q
+ switchport trunk native vlan 950
+ switchport mode trunk
+ switchport nonegotiate
+ switchport port-security violation restrict
+ switchport port-security mac-address sticky
+ switchport port-security
+ shutdown
+ media-type rj45
+ negotiation auto
+ spanning-tree guard root
+!
+interface GigabitEthernet3/0
+ switchport access vlan 900
+ switchport trunk encapsulation dot1q
+ switchport trunk native vlan 950
+ switchport mode trunk
+ switchport nonegotiate
+ switchport port-security violation restrict
+ switchport port-security mac-address sticky
+ switchport port-security
+ shutdown
+ media-type rj45
+ negotiation auto
+ spanning-tree guard root
+!
+interface GigabitEthernet3/1
+ switchport access vlan 900
+ switchport trunk encapsulation dot1q
+ switchport trunk native vlan 950
+ switchport mode trunk
+ switchport nonegotiate
+ switchport port-security violation restrict
+ switchport port-security mac-address sticky
+ switchport port-security
+ shutdown
+ media-type rj45
+ negotiation auto
+ spanning-tree guard root
+!
+interface GigabitEthernet3/2
+ switchport access vlan 900
+ switchport mode access
+ switchport nonegotiate
+ switchport port-security violation restrict
+ switchport port-security mac-address sticky
+ switchport port-security
+ shutdown
+ media-type rj45
+ negotiation auto
+!
+interface GigabitEthernet3/3
+ switchport access vlan 900
+ switchport mode access
+ switchport nonegotiate
+ switchport port-security violation restrict
+ switchport port-security mac-address sticky
+ switchport port-security
+ shutdown
+ media-type rj45
+ negotiation auto
+!
+interface Vlan10
+ description USERS-VLAN10
+ ip address 192.168.0.2 255.255.255.128
+ ip access-group ACL-USERS-IN in
+ standby 10 ip 192.168.0.1
+ standby 10 priority 110
+ standby 10 preempt
+ standby 10 authentication md5 key-string 7 0523353D117F6B2A
+ ip ospf authentication message-digest
+ ip ospf message-digest-key 1 md5 7 013C35347D38232C
+!
+interface Vlan15
+ description VOICE-VLAN15
+ ip address 192.168.0.130 255.255.255.192
+ ip access-group ACL-VOICE-IN in
+ standby 15 ip 192.168.0.129
+ standby 15 priority 110
+ standby 15 preempt
+ standby 15 authentication md5 key-string 7 002C203434682E25
+ ip ospf authentication message-digest
+ ip ospf message-digest-key 1 md5 7 013C35347D38232C
+!
+interface Vlan20
+ description GUEST-VLAN20
+ ip address 192.168.0.194 255.255.255.192
+ ip access-group ACL-GUEST-IN in
+ standby 20 ip 192.168.0.193
+ standby 20 priority 110
+ standby 20 preempt
+ standby 20 authentication md5 key-string 7 132D24203B3F2109
+ ip ospf authentication message-digest
+ ip ospf message-digest-key 1 md5 7 002B203622682E25
+!
+interface Vlan25
+ description MANAGEMENT-VLAN25
+ ip address 192.168.1.2 255.255.255.224
+ ip access-group ACL-MANAGEMENT-IN in
+ standby 25 ip 192.168.1.1
+ standby 25 priority 110
+ standby 25 preempt
+ standby 25 authentication md5 key-string 7 1231362522382927
+ ip ospf authentication message-digest
+ ip ospf message-digest-key 1 md5 7 1438213B2A370F08
+!
+interface Vlan30
+ description SERVERS-VLAN30
+ ip address 192.168.1.34 255.255.255.240
+ ip access-group ACL-SERVERS-IN in
+ standby 30 ip 192.168.1.33
+ standby 30 priority 110
+ standby 30 preempt
+ standby 30 authentication md5 key-string 7 09647D3B29363231
+ ip ospf authentication message-digest
+ ip ospf message-digest-key 1 md5 7 002B203622682E25
+!
+interface Vlan35
+ description SECURED-VLAN35
+ ip address 192.168.1.50 255.255.255.240
+ ip access-group ACL-SECURITY-IN in
+ standby 35 ip 192.168.1.49
+ standby 35 priority 110
+ standby 35 preempt
+ standby 35 authentication md5 key-string 7 143F21393C370F08
+ ip ospf authentication message-digest
+ ip ospf message-digest-key 1 md5 7 032B683B203C046F
+!
+interface Vlan40
+ description HR-VLAN40
+ ip address 192.168.1.66 255.255.255.248
+ ip access-group ACL-HR-IN in
+ standby 40 ip 192.168.1.65
+ standby 40 priority 110
+ standby 40 preempt
+ standby 40 authentication md5 key-string 7 11212A3727212E2F
+ ip ospf authentication message-digest
+ ip ospf message-digest-key 1 md5 7 09637D393F363231
+!
+router ospf 1
+ router-id 2.2.2.2
+ passive-interface default
+ no passive-interface GigabitEthernet0/0
+ network 192.168.0.0 0.0.1.255 area 0
+ network 192.168.60.0 0.0.0.3 area 0
+!
+ip forward-protocol nd
+!
+no ip http server
+no ip http secure-server
+!
+ip ssh version 2
+!
+ip access-list standard REMOTE-SSH
+ permit 192.168.1.0 0.0.0.31
+ permit 192.168.1.48 0.0.0.15
+ deny   any
+!
+ip access-list extended ACL-GUEST-IN
+ remark Allow HSRP control traffic
+ permit udp any host 224.0.0.2 eq 1985
+ remark Allow DHCP
+ permit udp any eq bootpc any eq bootps
+ remark Allow DNS
+ permit udp any any eq domain
+ permit tcp any any eq domain
+ remark Deny access to ALL internal VLANs
+ deny   ip any 192.168.0.0 0.0.0.127
+ deny   ip any 192.168.0.128 0.0.0.63
+ deny   ip any 192.168.1.0 0.0.0.31
+ deny   ip any 192.168.1.32 0.0.0.15
+ deny   ip any 192.168.1.48 0.0.0.15
+ deny   ip any 192.168.1.64 0.0.0.7
+ remark Deny access to other branches
+ deny   ip any 172.16.0.0 0.0.255.255
+ deny   ip any 10.0.0.0 0.255.255.255
+ remark Allow internet only
+ permit ip any any
+ip access-list extended ACL-HR-IN
+ remark Allow HSRP control traffic
+ permit udp any host 224.0.0.2 eq 1985
+ remark Allow free communication with local Users and Voice
+ permit ip any 192.168.0.0 0.0.0.127
+ permit ip any 192.168.0.128 0.0.0.63
+ remark Deny Management and Security
+ deny   ip any 192.168.1.0 0.0.0.31
+ deny   ip any 192.168.1.48 0.0.0.15
+ remark Allow specific services to local Servers
+ permit tcp any 192.168.1.32 0.0.0.15 eq tacacs
+ permit udp any 192.168.1.32 0.0.0.15 eq syslog
+ permit udp any eq bootpc any eq bootps
+ permit udp any any eq domain
+ permit tcp any any eq domain
+ remark Block other branches - Local Only
+ deny   ip any 172.16.0.0 0.0.255.255
+ deny   ip any 10.0.0.0 0.255.255.255
+ remark Allow established return traffic
+ permit tcp any any established
+ remark Allow internet
+ permit ip any any
+ip access-list extended ACL-MANAGEMENT-IN
+ permit ip any any
+ip access-list extended ACL-SECURITY-IN
+ permit udp any host 224.0.0.2 eq 1985
+ remark Broad access for monitoring/security tools
+ permit ip any any
+ip access-list extended ACL-SERVERS-IN
+ remark Allow HSRP control traffic
+ permit udp any host 224.0.0.2 eq 1985
+ remark Allow servers to query/respond DNS
+ permit udp any any eq domain
+ permit tcp any any eq domain
+ remark Allow servers to send Syslog/NTP/RADIUS/TACACS+
+ permit udp any any eq syslog
+ permit udp any any eq ntp
+ permit udp any any eq 1812
+ permit udp any any eq 1813
+ permit tcp any any eq tacacs
+ remark Allow AD replication/auth traffic
+ permit tcp any any eq 389
+ permit tcp any any eq 636
+ permit tcp any any eq 88
+ permit udp any any eq 88
+ permit tcp any any eq 445
+ permit tcp any any eq 135
+ remark Allow DHCP
+ permit udp any eq bootpc any eq bootps
+ permit udp any eq bootps any eq bootpc
+ remark Allow established return traffic
+ permit tcp any any established
+ remark Allow Management full access to/from servers
+ permit ip any 192.168.1.0 0.0.0.31
+ remark Deny everything else (egress filtering)
+ deny   ip any any log
+ip access-list extended ACL-USERS-IN
+ remark Allow HSRP control traffic
+ permit udp any host 224.0.0.2 eq 1985
+ remark Allow free communication with local Voice and HR
+ permit ip any 192.168.0.128 0.0.0.63
+ permit ip any 192.168.1.64 0.0.0.7
+ remark Deny Management and Security
+ deny   ip any 192.168.1.0 0.0.0.31
+ deny   ip any 192.168.1.48 0.0.0.15
+ remark Allow specific services to local Servers
+ permit tcp any 192.168.1.32 0.0.0.15 eq tacacs
+ permit udp any 192.168.1.32 0.0.0.15 eq syslog
+ permit udp any eq bootpc any eq bootps
+ permit udp any any eq domain
+ permit tcp any any eq domain
+ remark Block other branches (Cairo & Beni) - Local Only
+ deny   ip any 172.16.0.0 0.0.255.255
+ deny   ip any 10.0.0.0 0.255.255.255
+ remark Allow established return traffic
+ permit tcp any any established
+ remark Allow internet
+ permit ip any any
+ip access-list extended ACL-VOICE-IN
+ remark Allow HSRP control traffic
+ permit udp any host 224.0.0.2 eq 1985
+ remark Allow free communication with Users and HR
+ permit ip any 192.168.0.0 0.0.0.127
+ permit ip any 192.168.1.64 0.0.0.7
+ remark Deny Management and Security
+ deny   ip any 192.168.1.0 0.0.0.31
+ deny   ip any 192.168.1.48 0.0.0.15
+ remark Allow specific services to Servers
+ permit tcp any 192.168.1.32 0.0.0.15 eq tacacs
+ permit udp any 192.168.1.32 0.0.0.15 eq syslog
+ permit udp any eq bootpc any eq bootps
+ permit udp any any eq domain
+ permit tcp any any eq domain
+ remark Allow Voice to reach Voice in other branches
+ permit ip any 172.16.0.224 0.0.0.31
+ permit ip any 10.0.0.64 0.0.0.31
+ remark Allow established return traffic
+ permit tcp any any established
+ remark Allow internet
+ permit ip any any
+ip access-list extended COPP-DHCP
+ permit udp any eq bootpc any eq bootps
+ permit udp any eq bootps any eq bootpc
+ip access-list extended COPP-HSRP
+ permit udp any host 224.0.0.2 eq 1985
+ip access-list extended COPP-ICMP
+ permit icmp any any
+ip access-list extended COPP-MANAGEMENT
+ permit tcp any host 192.168.60.2 eq 22
+ permit tcp any host 192.168.61.2 eq 22
+ permit tcp any host 192.168.1.2 eq 22
+ permit tcp any host 192.168.1.3 eq 22
+ permit udp any host 192.168.61.2 eq ntp
+ permit udp any host 192.168.1.3 eq ntp
+ permit icmp any any
+ip access-list extended COPP-NTP
+ permit udp any any eq ntp
+ permit udp any eq ntp any
+ip access-list extended COPP-OSPF
+ permit ospf any any
+!
+!
+!
+!
+!
+!
+control-plane
+ service-policy input COPP-POLICY
+!
+privilege exec level 10 traceroute
+privilege exec level 5 ping
+privilege exec level 10 show spanning-tree
+privilege exec level 10 show etherchannel summary
+privilege exec level 10 show etherchannel
+privilege exec level 5 show mac address-table
+privilege exec level 5 show mac
+privilege exec level 5 show ip ospf neighbor
+privilege exec level 10 show ip ospf interface
+privilege exec level 10 show ip ospf
+privilege exec level 10 show ip dhcp pool
+privilege exec level 10 show ip dhcp binding
+privilege exec level 10 show ip dhcp
+privilege exec level 10 show ip route
+privilege exec level 5 show ip interface brief
+privilege exec level 5 show ip interface
+privilege exec level 5 show ip
+privilege exec level 5 show arp
+privilege exec level 5 show standby brief
+privilege exec level 5 show standby
+privilege exec level 10 show vlan brief
+privilege exec level 10 show vlan
+privilege exec level 10 show running-config
+privilege exec level 5 show logging
+privilege exec level 10 show interfaces trunk
+privilege exec level 10 show interfaces
+privilege exec level 10 show
+banner exec ^C
+************************************************
+*          SECURECORP CORE NETWORK             *
+*                                              *
+*  SITE   : HQ                              *
+*  DEVICE : HQ-SW-A                          *
+*  ROLE   : MULTILAYER SWITCH                 *
+*                                              *
+*  Authorized administrative access only.      *
+************************************************
+^C
+banner incoming ^C
+************************************************
+*          SECURECORP INCOMING SESSION         *
+*                                              *
+*  SITE   : HQ                              *
+*  DEVICE : HQ-SW-A                          *
+*  ROLE   : MULTILAYER SWITCH                 *
+*                                              *
+*  Authorized access only.                     *
+************************************************
+^C
+banner login ^C
+************************************************
+*          SECURECORP - RESTRICTED             *
+*                                              *
+*  DEVICE : HQ-SW-A                          *
+*  ROLE   : MULTILAYER SWITCH                 *
+*                                              *
+*  AUTHORIZED ADMINISTRATIVE ACCESS ONLY       *
+*  Unauthorized access is prohibited.          *
+************************************************
+^C
+banner motd ^C
+************************************************
+*          SECURECORP - CORE NETWORK           *
+*                                              *
+*  SITE   : HQ                              *
+*  DEVICE : HQ-SW-A                          *
+*  ROLE   : MULTILAYER SWITCH                 *
+*                                              *
+*  WARNING: Authorized personnel only.         *
+*  Unauthorized access is prohibited.          *
+*  All activity may be monitored and logged.   *
+************************************************
+^C
+!
+line con 0
+ exec-timeout 0 0
+ logging synchronous
+line aux 0
+line vty 0 4
+ access-class REMOTE-SSH in
+ exec-timeout 5 0
+ logging synchronous
+ transport input ssh
+line vty 5 15
+ access-class REMOTE-SSH in
+ exec-timeout 5 0
+ logging synchronous
+ transport input ssh
+!
+ntp server 192.168.60.1
+!
+end
+
+CSW-HQ-A#
+CSW-HQ-A#
+
+
+🟢 CoreSw-B — Config كامل نهائي (نفس المنطق، فروق الـ IPs والـ Priority بس)
+
+CSW-HQ-B#show run
+Building configuration...
+
+Current configuration : 19115 bytes
+!
+! Last configuration change at 05:04:05 UTC Tue Aug 18 2026 by AHMED
+!
+version 15.2
+service timestamps debug datetime msec
+service timestamps log datetime msec localtime show-timezone
+service password-encryption
+service compress-config
+!
+hostname CSW-HQ-B
+!
+boot-start-marker
+boot-end-marker
+!
+!
+logging buffered 65535 informational
+enable secret 5 $1$UBr7$OiU4Xgd2MLBJcHoM7eSUW/
+!
+username AHMED privilege 15 secret 5 $1$lNkb$/aAjbyvMaMbXrzIgnQHx60
+username ALI privilege 10 secret 5 $1$q4MK$BQTohg/oJeBs.C98SLHdH0
+username SOC privilege 5 secret 5 $1$QPjO$UOHlVZcTIPCXkbH5eUPld0
+aaa new-model
+!
+!
+aaa authentication login default local
+!
+!
+!
+!
+!
+!
+aaa session-id common
+!
+!
+!
+!
+!
+!
+ip dhcp excluded-address 192.168.0.1 192.168.0.10
+ip dhcp excluded-address 192.168.0.129 192.168.0.139
+ip dhcp excluded-address 192.168.0.192 192.168.0.200
+ip dhcp excluded-address 192.168.1.1 192.168.1.4
+ip dhcp excluded-address 192.168.1.33 192.168.1.36
+ip dhcp excluded-address 192.168.1.49 192.168.1.52
+ip dhcp excluded-address 192.168.1.65 192.168.1.68
+ip dhcp excluded-address 192.168.0.11 192.168.0.91
+ip dhcp excluded-address 192.168.0.140 192.168.0.175
+ip dhcp excluded-address 192.168.0.201 192.168.0.238
+ip dhcp excluded-address 192.168.1.5 192.168.1.22
+ip dhcp excluded-address 192.168.1.37 192.168.1.43
+ip dhcp excluded-address 192.168.1.53 192.168.1.59
+ip dhcp excluded-address 192.168.1.69 192.168.1.70
+!
+ip dhcp pool USER-VLAN10
+ network 192.168.0.0 255.255.255.128
+ default-router 192.168.0.1
+ dns-server 8.8.8.8
+!
+ip dhcp pool VOICE-VLAN15
+ network 192.168.0.128 255.255.255.192
+ default-router 192.168.0.129
+ dns-server 8.8.8.8
+!
+ip dhcp pool GUEST-VLAN20
+ network 192.168.0.192 255.255.255.192
+ default-router 192.168.0.193
+ dns-server 8.8.8.8
+!
+ip dhcp pool MANAG-VLAN25
+ network 192.168.1.0 255.255.255.224
+ default-router 192.168.1.1
+ dns-server 8.8.8.8
+!
+ip dhcp pool SERVERC-VLAN30
+ network 192.168.1.32 255.255.255.240
+ default-router 192.168.1.33
+ dns-server 8.8.8.8
+!
+ip dhcp pool SECURITY-VLAN35
+ network 192.168.1.48 255.255.255.240
+ default-router 192.168.1.49
+ dns-server 8.8.8.8
+!
+ip dhcp pool HR-VLAN40
+ network 192.168.1.64 255.255.255.248
+ default-router 192.168.1.65
+ dns-server 8.8.8.8
+!
+!
+no ip domain-lookup
+ip domain-name SECURECORP.LOCAL
+ip cef
+login block-for 120 attempts 3 within 60
+no ipv6 cef
+!
+!
+errdisable recovery cause storm-control
+!
+spanning-tree mode rapid-pvst
+spanning-tree extend system-id
+spanning-tree vlan 1-199,900,950 priority 24576
+!
+vlan internal allocation policy ascending
+!
+!
+class-map match-all COPP-CLASS-NTP
+ match access-group name COPP-NTP
+class-map match-all COPP-CLASS-OSPF
+ match access-group name COPP-OSPF
+class-map match-all COPP-CLASS-MGMT
+ match access-group name COPP-MANAGEMENT
+class-map match-all COPP-CLASS-ICMP
+ match access-group name COPP-ICMP
+class-map match-all COPP-CLASS-HSRP
+ match access-group name COPP-HSRP
+class-map match-all COPP-CLASS-DHCP
+ match access-group name COPP-DHCP
+!
+policy-map COPP-POLICY
+ class COPP-CLASS-OSPF
+  police 512000 8000 conform-action transmit  exceed-action drop
+ class COPP-CLASS-HSRP
+  police 256000 8000 conform-action transmit  exceed-action drop
+ class COPP-CLASS-MGMT
+  police 128000 8000 conform-action transmit  exceed-action drop
+ class COPP-CLASS-DHCP
+  police 128000 8000 conform-action transmit  exceed-action drop
+ class COPP-CLASS-ICMP
+  police 32000 8000 conform-action transmit  exceed-action drop
+ class COPP-CLASS-NTP
+  police 128000 8000 conform-action transmit  exceed-action drop
+ class class-default
+  police 32000 8000 conform-action transmit  exceed-action drop
+!
+!
+!
+!
+!
+!
+!
+!
+!
+!
+!
+!
+!
+!
+interface Port-channel10
+ switchport trunk encapsulation dot1q
+ switchport trunk native vlan 950
+ switchport mode trunk
+ switchport nonegotiate
+!
+interface GigabitEthernet0/1
+ switchport trunk encapsulation dot1q
+ switchport trunk native vlan 950
+ switchport mode trunk
+ switchport nonegotiate
+ media-type rj45
+ negotiation auto
+ channel-group 10 mode active
+!
+interface GigabitEthernet0/2
+ switchport trunk encapsulation dot1q
+ switchport trunk native vlan 950
+ switchport mode trunk
+ switchport nonegotiate
+ media-type rj45
+ negotiation auto
+ channel-group 10 mode active
+!
+interface GigabitEthernet0/3
+ switchport access vlan 900
+ switchport mode access
+ switchport nonegotiate
+ switchport port-security violation restrict
+ switchport port-security mac-address sticky
+ switchport port-security
+ shutdown
+ media-type rj45
+ negotiation auto
+!
+interface GigabitEthernet0/0
+ no switchport
+ ip address 192.168.61.2 255.255.255.252
+ ip ospf authentication message-digest
+ ip ospf message-digest-key 1 md5 7 002B203622682E25
+ negotiation auto
+!
+interface GigabitEthernet1/0
+ switchport access vlan 900
+ switchport mode access
+ switchport nonegotiate
+ switchport port-security violation restrict
+ switchport port-security mac-address sticky
+ switchport port-security
+ shutdown
+ media-type rj45
+ negotiation auto
+!
+interface GigabitEthernet1/1
+ switchport access vlan 900
+ switchport mode access
+ switchport nonegotiate
+ switchport port-security violation restrict
+ switchport port-security mac-address sticky
+ switchport port-security
+ shutdown
+ media-type rj45
+ negotiation auto
+!
+interface GigabitEthernet1/2
+ switchport access vlan 900
+ switchport mode access
+ switchport nonegotiate
+ switchport port-security violation restrict
+ switchport port-security mac-address sticky
+ switchport port-security
+ shutdown
+ media-type rj45
+ negotiation auto
+!
+interface GigabitEthernet1/3
+ switchport access vlan 900
+ switchport mode access
+ switchport nonegotiate
+ switchport port-security violation restrict
+ switchport port-security mac-address sticky
+ switchport port-security
+ shutdown
+ media-type rj45
+ negotiation auto
+!
+interface GigabitEthernet2/0
+ switchport trunk encapsulation dot1q
+ switchport trunk native vlan 950
+ switchport mode trunk
+ switchport nonegotiate
+ shutdown
+ media-type rj45
+ negotiation auto
+ spanning-tree guard root
+!
+interface GigabitEthernet2/1
+ switchport trunk encapsulation dot1q
+ switchport trunk native vlan 950
+ switchport mode trunk
+ switchport nonegotiate
+ shutdown
+ media-type rj45
+ negotiation auto
+ spanning-tree guard root
+!
+interface GigabitEthernet2/2
+ switchport access vlan 900
+ switchport trunk encapsulation dot1q
+ switchport trunk native vlan 950
+ switchport mode access
+ switchport nonegotiate
+ switchport port-security violation restrict
+ switchport port-security mac-address sticky
+ switchport port-security
+ shutdown
+ media-type rj45
+ negotiation auto
+ spanning-tree guard root
+!
+interface GigabitEthernet2/3
+ switchport access vlan 900
+ switchport trunk encapsulation dot1q
+ switchport trunk native vlan 950
+ switchport mode access
+ --More--                                                                                                                 switchport nonegotiate
+ switchport port-security violation restrict
+ switchport port-security mac-address sticky
+ switchport port-security
+ shutdown
+ media-type rj45
+ negotiation auto
+ spanning-tree guard root
+!
+interface GigabitEthernet3/0
+ switchport access vlan 900
+ switchport trunk encapsulation dot1q
+ switchport trunk native vlan 950
+ switchport mode access
+ switchport nonegotiate
+ switchport port-security violation restrict
+ switchport port-security mac-address sticky
+ switchport port-security
+ shutdown
+ media-type rj45
+ negotiation auto
+ spanning-tree guard root
+ --More-- 18 05:05:05.865 UTC: %CDP-4-DUPLEX_MISMATCH: duplex mismatch discovered on GigabitEthernet0/0 (not full duplex), with HQ-ED.ACCHQ2.local GigabitEthernet1/0 (ful!        .
+interface GigabitEthernet3/1
+ switchport access vlan 900
+ switchport trunk encapsulation dot1q
+ switchport trunk native vlan 950
+ switchport mode access
+ switchport nonegotiate
+ switchport port-security violation restrict
+ switchport port-security mac-address sticky
+ switchport port-security
+ shutdown
+ media-type rj45
+ negotiation auto
+ spanning-tree guard root
+!
+interface GigabitEthernet3/2
+ switchport access vlan 900
+ switchport mode access
+ switchport nonegotiate
+ switchport port-security violation restrict
+ switchport port-security mac-address sticky
+ switchport port-security
+ shutdown
+ media-type rj45
+ negotiation auto
+!
+interface GigabitEthernet3/3
+ switchport access vlan 900
+ switchport mode access
+ switchport nonegotiate
+ switchport port-security violation restrict
+ switchport port-security mac-address sticky
+ switchport port-security
+ shutdown
+ media-type rj45
+ negotiation auto
+!
+interface Vlan10
+ description USERS-VLAN10
+ ip address 192.168.0.3 255.255.255.128
+ ip access-group ACL-USERS-IN in
+ standby 10 ip 192.168.0.1
+ standby 10 priority 90
+ standby 10 preempt
+ standby 10 authentication md5 key-string 7 022E37693B352A02
+ ip ospf authentication message-digest
+ ip ospf message-digest-key 1 md5 7 013C35347D38232C
+!
+interface Vlan15
+ description VOICE-VLAN15
+ ip address 192.168.0.131 255.255.255.192
+ ip access-group ACL-VOICE-IN in
+ standby 15 ip 192.168.0.129
+ standby 15 priority 90
+ standby 15 preempt
+ standby 15 authentication md5 key-string 7 002C203434682E25
+ ip ospf authentication message-digest
+ ip ospf message-digest-key 1 md5 7 10613A2923243728
+!
+interface Vlan20
+ description GUEST-VLAN20
+ ip address 192.168.0.195 255.255.255.192
+ ip access-group ACL-GUEST-IN in
+ standby 20 ip 192.168.0.193
+ standby 20 priority 90
+ standby 20 preempt
+ standby 20 authentication md5 key-string 7 10663A2B35243728
+ ip ospf authentication message-digest
+ ip ospf message-digest-key 1 md5 7 080E7F7E2F2A2034
+!
+interface Vlan25
+ description MANAGEMENT-VLAN25
+ ip address 192.168.1.3 255.255.255.224
+ ip access-group ACL-MANAGEMENT-IN in
+ standby 25 ip 192.168.1.1
+ standby 25 priority 90
+ standby 25 preempt
+ standby 25 authentication md5 key-string 7 0523353D117F6B2A
+ ip ospf authentication message-digest
+ ip ospf message-digest-key 1 md5 7 153D383C22190E07
+!
+interface Vlan30
+ description SERVERS-VLAN30
+ ip address 192.168.1.35 255.255.255.240
+ ip access-group ACL-SERVERS-IN in
+ standby 30 ip 192.168.1.33
+ standby 30 priority 90
+ standby 30 preempt
+ standby 30 authentication md5 key-string 7 132D24203B3F2109
+ ip ospf authentication message-digest
+ ip ospf message-digest-key 1 md5 7 06293C116A7D2C3A
+!
+interface Vlan35
+ description SECURED-VLAN35
+ ip address 192.168.1.51 255.255.255.240
+ ip access-group ACL-SECURITY-IN in
+ standby 35 ip 192.168.1.49
+ standby 35 priority 90
+ standby 35 preempt
+ standby 35 authentication md5 key-string 7 1231362522382927
+ ip ospf authentication message-digest
+ ip ospf message-digest-key 1 md5 7 0720127C683A3C26
+!
+interface Vlan40
+ description HR-VLAN40
+ ip address 192.168.1.67 255.255.255.248
+ ip access-group ACL-HR-IN in
+ standby 40 ip 192.168.1.65
+ standby 40 priority 90
+ standby 40 preempt
+ standby 40 authentication md5 key-string 7 0727127E7E3A3C26
+ ip ospf authentication message-digest
+ ip ospf message-digest-key 1 md5 7 1438213B2A370F08
+!
+router ospf 1
+ router-id 3.3.3.3
+ passive-interface default
+ no passive-interface GigabitEthernet0/0
+ network 192.168.0.0 0.0.1.255 area 0
+ network 192.168.61.0 0.0.0.3 area 0
+!
+ip forward-protocol nd
+!
+no ip http server
+no ip http secure-server
+!
+ip ssh version 2
+!
+ip access-list standard REMOTE-SSH
+ permit 192.168.1.0 0.0.0.31
+ permit 192.168.1.48 0.0.0.15
+ deny   any
+!
+ip access-list extended ACL-GUEST-IN
+ remark Allow HSRP control traffic
+ permit udp any host 224.0.0.2 eq 1985
+ remark Allow DHCP
+ permit udp any eq bootpc any eq bootps
+ remark Allow DNS
+ permit udp any any eq domain
+ permit tcp any any eq domain
+ remark Deny access to ALL internal VLANs
+ deny   ip any 192.168.0.0 0.0.0.127
+ deny   ip any 192.168.0.128 0.0.0.63
+ deny   ip any 192.168.1.0 0.0.0.31
+ deny   ip any 192.168.1.32 0.0.0.15
+ deny   ip any 192.168.1.48 0.0.0.15
+ deny   ip any 192.168.1.64 0.0.0.7
+ remark Deny access to other branches
+ deny   ip any 172.16.0.0 0.0.255.255
+ deny   ip any 10.0.0.0 0.255.255.255
+ remark Allow internet only
+ permit ip any any
+ip access-list extended ACL-HR-IN
+ remark Allow HSRP control traffic
+ permit udp any host 224.0.0.2 eq 1985
+ remark Allow free communication with local Users and Voice
+ permit ip any 192.168.0.0 0.0.0.127
+ permit ip any 192.168.0.128 0.0.0.63
+ remark Deny Management and Security
+ deny   ip any 192.168.1.0 0.0.0.31
+ deny   ip any 192.168.1.48 0.0.0.15
+ remark Allow specific services to local Servers
+ permit tcp any 192.168.1.32 0.0.0.15 eq tacacs
+ permit udp any 192.168.1.32 0.0.0.15 eq syslog
+ permit udp any eq bootpc any eq bootps
+ permit udp any any eq domain
+ permit tcp any any eq domain
+ remark Block other branches - Local Only
+ deny   ip any 172.16.0.0 0.0.255.255
+ deny   ip any 10.0.0.0 0.255.255.255
+ remark Allow established return traffic
+ permit tcp any any established
+ remark Allow internet
+ permit ip any any
+ip access-list extended ACL-MANAGEMENT-IN
+ permit ip any any
+ip access-list extended ACL-SECURITY-IN
+ permit udp any host 224.0.0.2 eq 1985
+ remark Broad access for monitoring/security tools
+ permit ip any any
+ip access-list extended ACL-SERVERS-IN
+ remark Allow HSRP control traffic
+ permit udp any host 224.0.0.2 eq 1985
+ remark Allow servers to query/respond DNS
+ permit udp any any eq domain
+ permit tcp any any eq domain
+ remark Allow servers to send Syslog/NTP/RADIUS/TACACS+
+ permit udp any any eq syslog
+ permit udp any any eq ntp
+ permit udp any any eq 1812
+ permit udp any any eq 1813
+ permit tcp any any eq tacacs
+ remark Allow AD replication/auth traffic
+ permit tcp any any eq 389
+ permit tcp any any eq 636
+ permit tcp any any eq 88
+ permit udp any any eq 88
+ permit tcp any any eq 445
+ permit tcp any any eq 135
+ remark Allow DHCP
+ permit udp any eq bootpc any eq bootps
+ permit udp any eq bootps any eq bootpc
+ remark Allow established return traffic
+ permit tcp any any established
+ remark Allow Management full access to/from servers
+ permit ip any 192.168.1.0 0.0.0.31
+ remark Deny everything else (egress filtering)
+ deny   ip any any log
+ip access-list extended ACL-USERS-IN
+ remark Allow HSRP control traffic
+ permit udp any host 224.0.0.2 eq 1985
+ remark Allow free communication with local Voice and HR
+ permit ip any 192.168.0.128 0.0.0.63
+ permit ip any 192.168.1.64 0.0.0.7
+ remark Deny Management and Security
+ deny   ip any 192.168.1.0 0.0.0.31
+ deny   ip any 192.168.1.48 0.0.0.15
+ remark Allow specific services to local Servers
+ permit tcp any 192.168.1.32 0.0.0.15 eq tacacs
+ permit udp any 192.168.1.32 0.0.0.15 eq syslog
+ permit udp any eq bootpc any eq bootps
+ permit udp any any eq domain
+ permit tcp any any eq domain
+ remark Block other branches (Cairo & Beni) - Local Only
+ deny   ip any 172.16.0.0 0.0.255.255
+ deny   ip any 10.0.0.0 0.255.255.255
+ remark Allow established return traffic
+ permit tcp any any established
+ remark Allow internet
+ permit ip any any
+ip access-list extended ACL-VOICE-IN
+ remark Allow HSRP control traffic
+ permit udp any host 224.0.0.2 eq 1985
+ remark Allow free communication with Users and HR
+ permit ip any 192.168.0.0 0.0.0.127
+ permit ip any 192.168.1.64 0.0.0.7
+ remark Deny Management and Security
+ deny   ip any 192.168.1.0 0.0.0.31
+ deny   ip any 192.168.1.48 0.0.0.15
+ remark Allow specific services to Servers
+ permit tcp any 192.168.1.32 0.0.0.15 eq tacacs
+ permit udp any 192.168.1.32 0.0.0.15 eq syslog
+ permit udp any eq bootpc any eq bootps
+ permit udp any any eq domain
+ permit tcp any any eq domain
+ remark Allow Voice to reach Voice in other branches
+ permit ip any 172.16.0.224 0.0.0.31
+ permit ip any 10.0.0.64 0.0.0.31
+ remark Allow established return traffic
+ permit tcp any any established
+ remark Allow internet
+ permit ip any any
+ip access-list extended COPP-DHCP
+ permit udp any eq bootpc any eq bootps
+ permit udp any eq bootps any eq bootpc
+ip access-list extended COPP-HSRP
+ permit udp any host 224.0.0.2 eq 1985
+ip access-list extended COPP-ICMP
+ permit icmp any any
+ip access-list extended COPP-MANAGEMENT
+ permit tcp any host 192.168.60.2 eq 22
+ permit tcp any host 192.168.61.2 eq 22
+ permit tcp any host 192.168.1.2 eq 22
+ permit tcp any host 192.168.1.3 eq 22
+ permit udp any host 192.168.61.2 eq ntp
+ permit udp any host 192.168.1.3 eq ntp
+ permit icmp any any
+ip access-list extended COPP-NTP
+ permit udp any any eq ntp
+ permit udp any eq ntp any
+ip access-list extended COPP-OSPF
+ permit ospf any any
+!
+!
+!
+!
+!
+!
+!
+!
+control-plane
+ service-policy input COPP-POLICY
+!
+privilege exec level 10 traceroute
+privilege exec level 5 ping
+privilege exec level 10 show spanning-tree
+privilege exec level 10 show etherchannel summary
+privilege exec level 10 show etherchannel
+privilege exec level 5 show mac address-table
+privilege exec level 5 show mac
+privilege exec level 5 show ip ospf neighbor
+privilege exec level 10 show ip ospf interface
+privilege exec level 10 show ip ospf
+privilege exec level 10 show ip dhcp pool
+privilege exec level 10 show ip dhcp binding
+privilege exec level 10 show ip dhcp
+privilege exec level 10 show ip route
+privilege exec level 5 show ip interface brief
+privilege exec level 5 show ip interface
+privilege exec level 5 show ip
+privilege exec level 5 show arp
+privilege exec level 5 show standby brief
+privilege exec level 5 show standby
+privilege exec level 10 show vlan brief
+privilege exec level 10 show vlan
+privilege exec level 10 show running-config
+privilege exec level 5 show logging
+privilege exec level 10 show interfaces trunk
+privilege exec level 10 show interfaces
+privilege exec level 10 show
+banner exec ^C
+************************************************
+*          SECURECORP CORE NETWORK             *
+*                                              *
+*  SITE   : HQ                                 *
+*  DEVICE : HQ-SW-B                            *
+*  ROLE   : MULTILAYER SWITCH                  *
+*                                              *
+*  Authorized administrative access only.      *
+************************************************
+^C
+banner incoming ^C
+************************************************
+*          SECURECORP INCOMING SESSION         *
+*                                              *
+*  SITE   : HQ                                 *
+*  DEVICE : HQ-SW-B                            *
+*  ROLE   : MULTILAYER SWITCH                  *
+*                                              *
+*  Authorized access only.                     *
+************************************************
+^C
+banner login ^C
+************************************************
+*          SECURECORP - RESTRICTED             *
+*                                              *
+*  DEVICE : HQ-SW-B                            *
+*  ROLE   : MULTILAYER SWITCH                  *
+*                                              *
+*  AUTHORIZED ADMINISTRATIVE ACCESS ONLY       *
+*  Unauthorized access is prohibited.          *
+************************************************
+^C
+banner motd ^C
+************************************************
+*          SECURECORP - CORE NETWORK           *
+*                                              *
+*  SITE   : HQ                              *
+*  DEVICE : HQ-SW-B                          *
+*  ROLE   : MULTILAYER SWITCH                 *
+*                                              *
+*  WARNING: Authorized personnel only.         *
+*  Unauthorized access is prohibited.          *
+*  All activity may be monitored and logged.   *
+************************************************
+^C
+!
+line con 0
+ exec-timeout 0 0
+ logging synchronous
+line aux 0
+line vty 0 4
+ access-class REMOTE-SSH in
+ exec-timeout 5 0
+ logging synchronous
+ transport input ssh
+line vty 5 15
+ access-class REMOTE-SSH in
+ exec-timeout 5 0
+ logging synchronous
+ transport input ssh
+!
+ntp server 192.168.61.1
+!
+end
+
+CSW-HQ-B#
+CSW-HQ-B#
+
+!
+
+
+
+
+====================================================================================
+====================================================================================
+ACC  1
+
+====================================================================================
+====================================================================================
+
+
+ASW-HQ-1#show run
+Building configuration...
+
+
+Current configuration : 9932 bytes
+!
+! Last configuration change at 05:08:39 UTC Tue Aug 18 2026 by AHMED
+!
+version 15.2
+service timestamps debug datetime msec
+service timestamps log datetime msec
+service password-encryption
+service compress-config
+!
+hostname ASW-HQ-1
+!
+boot-start-marker
+boot-end-marker
+!
+!
+enable secret 5 $1$GNoI$3NAio9hcTnlhtB6VkLL4L/
+!
+username AHMED privilege 15 secret 5 $1$1ecH$bvdGkXJw47sOatw036tRi.
+username ALI privilege 10 secret 5 $1$2jUB$QH8V.rtDW7HTzXFng0L/i.
+username SOC privilege 5 secret 5 $1$5q97$cAb53L.DT1cb7diaJmhtX0
+aaa new-model
+!
+!
+aaa authentication login default local
+!
+!
+!
+!
+!
+!
+aaa session-id common
+!
+!
+!
+!
+!
+ip arp inspection vlan 10,15,20,25,30,35,40
+!
+!
+!
+ip dhcp snooping vlan 10,15,20,25,30,35,40
+no ip dhcp snooping information option
+ip dhcp snooping
+no ip domain-lookup
+ip domain-name ACCHQ2.local
+ip cef
+login block-for 120 attempts 3 within 60
+no ipv6 cef
+!
+!
+!
+spanning-tree mode rapid-pvst
+spanning-tree portfast edge default
+spanning-tree portfast edge bpduguard default
+spanning-tree extend system-id
+!
+vlan internal allocation policy ascending
+!
+!
+!
+!
+!
+!
+!
+!
+!
+!
+!
+!
+!
+!
+interface GigabitEthernet0/0
+ switchport trunk encapsulation dot1q
+ switchport trunk native vlan 950
+ switchport mode trunk
+ switchport nonegotiate
+ ip arp inspection trust
+ media-type rj45
+ negotiation auto
+ ip dhcp snooping trust
+!
+interface GigabitEthernet0/1
+ switchport trunk encapsulation dot1q
+ switchport trunk native vlan 950
+ switchport mode trunk
+ switchport nonegotiate
+ ip arp inspection trust
+ media-type rj45
+ negotiation auto
+ ip dhcp snooping trust
+!
+interface GigabitEthernet0/2
+ switchport access vlan 900
+ switchport mode access
+ switchport nonegotiate
+ switchport port-security violation restrict
+ switchport port-security mac-address sticky
+ switchport port-security mac-address sticky 0050.7966.6807
+ switchport port-security
+ ip arp inspection limit rate 10
+ media-type rj45
+ negotiation auto
+ no cdp enable
+ ip dhcp snooping limit rate 10
+!
+interface GigabitEthernet0/3
+ switchport access vlan 900
+ switchport mode access
+ switchport nonegotiate
+ switchport port-security violation restrict
+ switchport port-security mac-address sticky
+ switchport port-security
+ ip arp inspection limit rate 10
+ media-type rj45
+ negotiation auto
+ no cdp enable
+ ip dhcp snooping limit rate 10
+!
+interface GigabitEthernet1/0
+ switchport access vlan 10
+ switchport mode access
+ switchport nonegotiate
+ switchport port-security violation restrict
+ switchport port-security mac-address sticky
+ switchport port-security mac-address sticky 0050.7966.6808
+ switchport port-security
+ ip arp inspection limit rate 10
+ media-type rj45
+ negotiation auto
+ no cdp enable
+ ip dhcp snooping limit rate 10
+!
+interface GigabitEthernet1/1
+ switchport access vlan 10
+ switchport mode access
+ switchport nonegotiate
+ switchport port-security violation restrict
+ switchport port-security mac-address sticky
+ switchport port-security
+ ip arp inspection limit rate 10
+ media-type rj45
+ negotiation auto
+ no cdp enable
+ ip dhcp snooping limit rate 10
+!
+interface GigabitEthernet1/2
+ switchport access vlan 10
+ switchport mode access
+ switchport nonegotiate
+ switchport port-security violation restrict
+ switchport port-security mac-address sticky
+ switchport port-security
+ ip arp inspection limit rate 10
+ media-type rj45
+ negotiation auto
+ no cdp enable
+ ip dhcp snooping limit rate 10
+!
+interface GigabitEthernet1/3
+ switchport access vlan 10
+ switchport mode access
+ switchport nonegotiate
+ switchport port-security violation restrict
+ switchport port-security mac-address sticky
+ switchport port-security
+ ip arp inspection limit rate 10
+ media-type rj45
+ negotiation auto
+ no cdp enable
+ ip dhcp snooping limit rate 10
+!
+interface GigabitEthernet2/0
+ switchport access vlan 15
+ switchport mode access
+ switchport nonegotiate
+ switchport port-security violation restrict
+ switchport port-security mac-address sticky
+ switchport port-security mac-address sticky 0050.7966.6809
+ switchport port-security
+ ip arp inspection limit rate 10
+ media-type rj45
+ negotiation auto
+ no cdp enable
+ ip dhcp snooping limit rate 10
+!
+interface GigabitEthernet2/1
+ switchport access vlan 15
+ switchport mode access
+ switchport nonegotiate
+ switchport port-security violation restrict
+ switchport port-security mac-address sticky
+ switchport port-security
+ ip arp inspection limit rate 10
+ media-type rj45
+ negotiation auto
+ no cdp enable
+ ip dhcp snooping limit rate 10
+!
+interface GigabitEthernet2/2
+ switchport access vlan 15
+ switchport mode access
+ switchport nonegotiate
+ switchport port-security violation restrict
+ switchport port-security mac-address sticky
+ switchport port-security
+ ip arp inspection limit rate 10
+ media-type rj45
+ negotiation auto
+ no cdp enable
+ ip dhcp snooping limit rate 10
+!
+interface GigabitEthernet2/3
+ switchport access vlan 15
+ switchport mode access
+ switchport nonegotiate
+ switchport port-security violation restrict
+ switchport port-security mac-address sticky
+ switchport port-security
+ ip arp inspection limit rate 10
+ media-type rj45
+ negotiation auto
+ no cdp enable
+ ip dhcp snooping limit rate 10
+!
+interface GigabitEthernet3/0
+ switchport access vlan 20
+ switchport mode access
+ switchport nonegotiate
+ switchport port-security violation restrict
+ switchport port-security mac-address sticky
+ switchport port-security mac-address sticky 0050.7966.680a
+ switchport port-security
+ ip arp inspection limit rate 10
+ media-type rj45
+ negotiation auto
+ no cdp enable
+ ip dhcp snooping limit rate 10
+!
+interface GigabitEthernet3/1
+ switchport access vlan 20
+ switchport mode access
+ switchport nonegotiate
+ switchport port-security violation restrict
+ switchport port-security mac-address sticky
+ switchport port-security
+ ip arp inspection limit rate 10
+ media-type rj45
+ negotiation auto
+ no cdp enable
+ ip dhcp snooping limit rate 10
+!
+interface GigabitEthernet3/2
+ switchport access vlan 20
+ switchport mode access
+ switchport nonegotiate
+ switchport port-security violation restrict
+ switchport port-security mac-address sticky
+ switchport port-security
+ ip arp inspection limit rate 10
+ media-type rj45
+ negotiation auto
+ no cdp enable
+ ip dhcp snooping limit rate 10
+!
+interface GigabitEthernet3/3
+ switchport access vlan 20
+ switchport mode access
+ switchport nonegotiate
+ switchport port-security violation restrict
+ switchport port-security mac-address sticky
+ switchport port-security
+ ip arp inspection limit rate 10
+ media-type rj45
+ negotiation auto
+ no cdp enable
+ ip dhcp snooping limit rate 10
+!
+interface Vlan25
+ ip address 192.168.1.5 255.255.255.224
+!
+ip default-gateway 192.168.1.1
+ip forward-protocol nd
+!
+no ip http server
+no ip http secure-server
+!
+ip ssh version 2
+!
+ip access-list standard REMOTE-SSH
+ permit 192.168.1.0 0.0.0.31
+ permit 192.168.1.48 0.0.0.15
+ deny   any
+!
+!
+!
+!
+!
+!
+!
+control-plane
+!
+privilege exec level 10 traceroute
+privilege exec level 5 ping
+privilege exec level 10 show spanning-tree
+privilege exec level 10 show etherchannel summary
+privilege exec level 10 show etherchannel
+privilege exec level 5 show mac address-table
+privilege exec level 5 show mac
+privilege exec level 5 show ip ospf neighbor
+privilege exec level 10 show ip ospf interface
+privilege exec level 5 show ip ospf
+privilege exec level 10 show ip dhcp pool
+privilege exec level 10 show ip dhcp binding
+privilege exec level 10 show ip dhcp
+privilege exec level 10 show ip route
+privilege exec level 5 show ip interface brief
+privilege exec level 5 show ip interface
+privilege exec level 5 show ip
+privilege exec level 5 show arp
+privilege exec level 5 show standby brief
+privilege exec level 5 show standby
+privilege exec level 10 show vlan brief
+privilege exec level 10 show vlan
+privilege exec level 10 show startup-config
+privilege exec level 10 show running-config
+privilege exec level 5 show logging
+privilege exec level 10 show interfaces trunk
+privilege exec level 5 show interfaces
+privilege exec level 5 show
+banner exec ^C
+**********************************************
+*        SECURECORP NETWORK DEVICE           *
+*                                            *
+*  BRANCH : HQ                            *
+*  DEVICE : ASW-HQ-1                      *
+*                                            *
+*  Authorized administrative access only.    *
+**********************************************
+^C
+banner incoming ^C
+**********************************************
+*        SECURECORP INCOMING SESSION         *
+*                                            *
+*  BRANCH : HQ                            *
+*  DEVICE : ASW-HQ-1                      *
+*                                            *
+*  Authorized access only.                   *
+**********************************************
+^C
+banner login ^C
+**********************************************
+*        SECURECORP - RESTRICTED SYSTEM      *
+*                                            *
+*  DEVICE : ASW-HQ-1                      *
+*  AUTHORIZED USERS ONLY                     *
+*                                            *
+*  Unauthorized access is prohibited.        *
+**********************************************
+^C
+banner motd ^C
+**********************************************
+*        SECURECORP - AUTHORIZED ACCESS      *
+*                                            *
+*  BRANCH : HQ                            *
+*  DEVICE : ASW-HQ-1                      *
+*                                            *
+*  WARNING: Authorized personnel only.       *
+*  Unauthorized access is prohibited.        *
+*  Activity may be monitored and logged.     *
+**********************************************
+^C
+!
+line con 0
+ exec-timeout 0 0
+ logging synchronous
+line aux 0
+line vty 0 4
+ access-class REMOTE-SSH in
+ exec-timeout 0 0
+ logging synchronous
+ transport input ssh
+line vty 5 15
+ access-class REMOTE-SSH in
+ exec-timeout 0 0
+ logging synchronous
+ transport input ssh
+!
+ntp server 192.168.1.2
+ntp server 192.168.1.3
+!
+end
+
+ASW-HQ-1#
+ASW-HQ-1#
+ASW-HQ-1#
+ASW-HQ-1#
+ASW-HQ-1#
+ASW-HQ-1#
+ASW-HQ-1#
+ASW-HQ-1#
+ASW-HQ-1#
+ASW-HQ-1#
+ASW-HQ-1#
+ASW-HQ-1#
+ASW-HQ-1#
+ASW-HQ-1#
+ASW-HQ-1#
+
+
+
+=============================================
+=============================================
+ACC HQ 2
+=============================================
+=============================================
+
+HQ-ACESS-2#show run
+Building configuration...
+
+
+Current configuration : 9870 bytes
+!
+! Last configuration change at 05:13:14 UTC Tue Aug 18 2026 by AHMED
+!
+version 15.2
+service timestamps debug datetime msec
+service timestamps log datetime msec
+service password-encryption
+service compress-config
+!
+hostname HQ-ACESS-2
+!
+boot-start-marker
+boot-end-marker
+!
+!
+enable secret 5 $1$SD83$Mu9Agxfm5SU6BeeEoQ8jp.
+!
+username AHMED privilege 15 secret 5 $1$4xZ5$YMGvQGqtFeI4O0i/0Y1X2/
+username ALI privilege 10 secret 5 $1$1n5O$9DtWAdQf8mLgzqwrTj/Ky1
+username SOC privilege 5 secret 5 $1$12I.$RwVfDi4yPwFL1rOzlwVYK/
+aaa new-model
+!
+!
+aaa authentication login default local
+!
+!
+!
+!
+!
+!
+aaa session-id common
+!
+!
+!
+!
+!
+ip arp inspection vlan 10,15,20,25,30,35,40
+!
+!
+!
+ip dhcp snooping vlan 10,15,20,25,30,35,40
+no ip dhcp snooping information option
+ip dhcp snooping
+no ip domain-lookup
+ip domain-name ACCHQ2.local
+ip cef
+login block-for 120 attempts 3 within 60
+no ipv6 cef
+!
+!
+!
+spanning-tree mode rapid-pvst
+spanning-tree portfast edge default
+spanning-tree portfast edge bpduguard default
+spanning-tree extend system-id
+!
+vlan internal allocation policy ascending
+!
+!
+!
+!
+!
+!
+!
+!
+!
+!
+!
+!
+!
+!
+interface GigabitEthernet0/0
+ switchport trunk encapsulation dot1q
+ switchport trunk native vlan 950
+ switchport mode trunk
+ switchport nonegotiate
+ ip arp inspection trust
+ media-type rj45
+ negotiation auto
+ ip dhcp snooping trust
+!
+interface GigabitEthernet0/1
+ switchport trunk encapsulation dot1q
+ switchport trunk native vlan 950
+ switchport mode trunk
+ switchport nonegotiate
+ ip arp inspection trust
+ media-type rj45
+ negotiation auto
+ ip dhcp snooping trust
+!
+interface GigabitEthernet0/2
+ switchport access vlan 900
+ switchport mode access
+ switchport nonegotiate
+ switchport port-security violation restrict
+ switchport port-security mac-address sticky
+ switchport port-security
+ ip arp inspection limit rate 10
+ shutdown
+ media-type rj45
+ negotiation auto
+ no cdp enable
+ ip dhcp snooping limit rate 10
+!
+interface GigabitEthernet0/3
+ switchport access vlan 900
+ switchport mode access
+ switchport nonegotiate
+ switchport port-security violation restrict
+ switchport port-security mac-address sticky
+ switchport port-security
+ ip arp inspection limit rate 10
+ shutdown
+ media-type rj45
+ negotiation auto
+ no cdp enable
+ ip dhcp snooping limit rate 10
+!
+interface GigabitEthernet1/0
+ switchport access vlan 25
+ switchport mode access
+ switchport nonegotiate
+ switchport port-security violation restrict
+ switchport port-security mac-address sticky
+ switchport port-security mac-address sticky 0050.7966.680b
+ switchport port-security
+ ip arp inspection limit rate 10
+ media-type rj45
+ negotiation auto
+ no cdp enable
+ ip dhcp snooping limit rate 10
+!
+interface GigabitEthernet1/1
+ switchport access vlan 25
+ switchport mode access
+ switchport nonegotiate
+ switchport port-security violation restrict
+ switchport port-security mac-address sticky
+ switchport port-security
+ ip arp inspection limit rate 10
+ media-type rj45
+ negotiation auto
+ no cdp enable
+ ip dhcp snooping limit rate 10
+!
+interface GigabitEthernet1/2
+ switchport access vlan 25
+ switchport mode access
+ switchport nonegotiate
+ switchport port-security violation restrict
+ switchport port-security mac-address sticky
+ switchport port-security
+ ip arp inspection limit rate 10
+ media-type rj45
+ negotiation auto
+ no cdp enable
+ ip dhcp snooping limit rate 10
+!
+interface GigabitEthernet1/3
+ switchport access vlan 25
+ switchport mode access
+ switchport nonegotiate
+ switchport port-security violation restrict
+ switchport port-security mac-address sticky
+ switchport port-security
+ ip arp inspection limit rate 10
+ media-type rj45
+ negotiation auto
+ no cdp enable
+ ip dhcp snooping limit rate 10
+!
+interface GigabitEthernet2/0
+ switchport access vlan 30
+ switchport mode access
+ switchport nonegotiate
+ switchport port-security violation restrict
+ switchport port-security mac-address sticky
+ switchport port-security
+ ip arp inspection limit rate 10
+ media-type rj45
+ negotiation auto
+ no cdp enable
+ ip dhcp snooping limit rate 10
+!
+interface GigabitEthernet2/1
+ switchport access vlan 30
+ switchport mode access
+ switchport nonegotiate
+ switchport port-security violation restrict
+ switchport port-security mac-address sticky
+ switchport port-security
+ ip arp inspection limit rate 10
+ media-type rj45
+ negotiation auto
+ no cdp enable
+ ip dhcp snooping limit rate 10
+!
+interface GigabitEthernet2/2
+ switchport access vlan 30
+ switchport mode access
+ switchport nonegotiate
+ switchport port-security violation restrict
+ switchport port-security mac-address sticky
+ switchport port-security
+ ip arp inspection limit rate 10
+ media-type rj45
+ negotiation auto
+ no cdp enable
+ ip dhcp snooping limit rate 10
+!
+interface GigabitEthernet2/3
+ switchport access vlan 30
+ switchport mode access
+ switchport nonegotiate
+ switchport port-security violation restrict
+ switchport port-security mac-address sticky
+ switchport port-security
+ ip arp inspection limit rate 10
+ media-type rj45
+ negotiation auto
+ no cdp enable
+ ip dhcp snooping limit rate 10
+!
+interface GigabitEthernet3/0
+ switchport access vlan 35
+ switchport mode access
+ switchport nonegotiate
+ switchport port-security violation restrict
+ switchport port-security mac-address sticky
+ no switchport port-security mac-address sticky 0050.7966.6810
+ switchport port-security mac-address sticky 
+ switchport port-security
+ ip arp inspection limit rate 10
+ media-type rj45
+ negotiation auto
+ no cdp enable
+ ip dhcp snooping limit rate 10
+!
+interface GigabitEthernet3/1
+ switchport access vlan 35
+ switchport mode access
+ switchport nonegotiate
+ switchport port-security violation restrict
+ switchport port-security mac-address sticky
+ switchport port-security
+ ip arp inspection limit rate 10
+ media-type rj45
+ negotiation auto
+ no cdp enable
+ ip dhcp snooping limit rate 10
+!
+interface GigabitEthernet3/2
+ switchport access vlan 35
+ switchport mode access
+ switchport nonegotiate
+ switchport port-security violation restrict
+ switchport port-security mac-address sticky
+ switchport port-security
+ ip arp inspection limit rate 10
+ media-type rj45
+ negotiation auto
+ no cdp enable
+ ip dhcp snooping limit rate 10
+!
+interface GigabitEthernet3/3
+ switchport access vlan 35
+ switchport mode access
+ switchport nonegotiate
+ switchport port-security violation restrict
+ switchport port-security mac-address sticky
+ switchport port-security
+ ip arp inspection limit rate 10
+ media-type rj45
+ negotiation auto
+ no cdp enable
+ ip dhcp snooping limit rate 10
+!
+interface Vlan25
+ ip address 192.168.1.4 255.255.255.224
+!
+ip default-gateway 192.168.1.1
+ip forward-protocol nd
+!
+no ip http server
+no ip http secure-server
+!
+ip ssh version 2
+!
+ip access-list standard REMOTE-SSH
+ permit 172.16.0.160 0.0.0.31
+ permit 192.168.1.0 0.0.0.31
+ permit 192.168.1.48 0.0.0.15
+ deny   any
+!
+!
+!
+!
+!
+!
+!
+control-plane
+!
+privilege exec level 10 traceroute
+privilege exec level 5 ping
+privilege exec level 10 show spanning-tree
+privilege exec level 10 show etherchannel summary
+privilege exec level 10 show etherchannel
+privilege exec level 5 show mac address-table
+privilege exec level 5 show mac
+privilege exec level 5 show ip ospf neighbor
+privilege exec level 10 show ip ospf interface
+privilege exec level 5 show ip ospf
+privilege exec level 10 show ip dhcp pool
+privilege exec level 10 show ip dhcp binding
+privilege exec level 10 show ip dhcp
+privilege exec level 10 show ip route
+privilege exec level 5 show ip interface brief
+privilege exec level 5 show ip interface
+privilege exec level 5 show ip
+privilege exec level 5 show arp
+privilege exec level 5 show standby brief
+privilege exec level 5 show standby
+privilege exec level 10 show vlan brief
+privilege exec level 10 show vlan
+privilege exec level 10 show startup-config
+privilege exec level 10 show running-config
+privilege exec level 5 show logging
+privilege exec level 10 show interfaces trunk
+privilege exec level 5 show interfaces
+privilege exec level 5 show
+banner exec ^C
+**********************************************
+*        SECURECORP NETWORK DEVICE           *
+*                                            *
+*  BRANCH : HQ                            *
+*  DEVICE : ASW-HQ-2                      *
+*                                            *
+*  Authorized administrative access only.    *
+**********************************************
+^C
+banner incoming ^C
+**********************************************
+*        SECURECORP INCOMING SESSION         *
+*                                            *
+*  BRANCH : HQ                            *
+*  DEVICE : ASW-HQ-2                      *
+*                                            *
+*  Authorized access only.                   *
+**********************************************
+^C
+banner login ^C
+**********************************************
+*        SECURECORP - RESTRICTED SYSTEM      *
+*                                            *
+*  DEVICE : ASW-HQ-2                      *
+*  AUTHORIZED USERS ONLY                     *
+*                                            *
+*  Unauthorized access is prohibited.        *
+**********************************************
+^C
+banner motd ^C
+**********************************************
+*        SECURECORP - AUTHORIZED ACCESS      *
+*                                            *
+*  BRANCH : CIARO                            *
+*  DEVICE : ASW-CIARO-2                      *
+*                                            *
+*  WARNING: Authorized personnel only.       *
+*  Unauthorized access is prohibited.        *
+*  Activity may be monitored and logged.     *
+**********************************************
+^C
+!
+line con 0
+ exec-timeout 0 0
+ logging synchronous
+line aux 0
+line vty 0 4
+ access-class REMOTE-SSH in
+ exec-timeout 0 0
+ logging synchronous
+ transport input ssh
+line vty 5 15
+ access-class REMOTE-SSH in
+ exec-timeout 0 0
+ logging synchronous
+ transport input ssh
+!
+ntp server 192.168.1.2
+ntp server 192.168.1.3
+!
+end
+
+HQ-ACESS-2#
+HQ-ACESS-2#
+HQ-ACESS-2#
+HQ-ACESS-2#
+HQ-ACESS-2#
+HQ-ACESS-2#
+HQ-ACESS-2#
+HQ-ACESS-2#
+HQ-ACESS-2#
+HQ-ACESS-2#
+
+
+
+
+
+
+====================
+====================
+====================
+====================
+====================
+====================
+====================
+====================
+EDG ROUTER 
+
+
+
+
+HQ-ED#show run
+Building configuration...
+
+Current configuration : 4257 bytes
+!
+! Last configuration change at 07:54:01 UTC Tue Aug 18 2026 by AHMED
+!
+version 15.2
+service timestamps debug datetime msec
+service timestamps log datetime msec
+service password-encryption
+!
+hostname HQ-ED
+!
+boot-start-marker
+boot-end-marker
+!
+!
+enable secret 5 $1$..k5$SbuHE8r6qwu3UKqJsss8n0
+!
+aaa new-model
+!
+!
+aaa authentication login default local
+!
+!
+!
+!
+!
+aaa session-id common
+no ip icmp rate-limit unreachable
+!
+!
+!
+!
+!
+!
+no ip domain lookup
+ip domain name ACCHQ2.local
+ip cef
+login block-for 120 attempts 3 within 60
+no ipv6 cef
+!
+!
+multilink bundle-name authenticated
+!
+!
+!
+!
+!
+!
+!
+username AHMED privilege 15 secret 5 $1$7g.r$ITnk37P8d88m8X6/iDyUQ0
+username ALI privilege 10 secret 5 $1$Sshx$bUnaitTFFFCT5qmKDNMik1
+username SOC privilege 5 secret 5 $1$BO87$lAtB.xKr3x.x87n.IV.eG/
+!
+!
+!
+!
+!
+ip tcp synwait-time 5
+ip ssh version 2
+!
+!
+!
+!
+!
+!
+!
+!
+!
+interface Ethernet0/0
+ no ip address
+ shutdown
+ duplex auto
+!
+!Connect HQ-CORE-A 
+interface GigabitEthernet0/0
+ ip address 192.168.60.1 255.255.255.252
+ ip nat inside
+ ip ospf authentication message-digest
+ ip ospf message-digest-key 1 md5 7 10613A2923243728
+ media-type gbic
+ speed auto
+ duplex auto
+ negotiation auto
+!
+!Connect HQ-CORE-B
+interface GigabitEthernet1/0
+ ip address 192.168.61.1 255.255.255.252
+ ip nat inside
+ ip ospf authentication message-digest
+ ip ospf message-digest-key 1 md5 7 0524353F077F6B2A
+ negotiation auto
+ ntp broadcast
+!
+interface GigabitEthernet2/0
+ no ip address
+ shutdown
+ negotiation auto
+!
+!CONNECT CIARO-EDG
+interface Serial3/0
+ ip address 172.16.100.1 255.255.255.252
+ ip nat inside
+ ip ospf authentication message-digest
+ ip ospf message-digest-key 1 md5 7 132A24222D3F2109
+ serial restart-delay 0
+!
+!CONNECT BANISUEF-EDG
+interface Serial3/1
+ ip address 10.10.100.1 255.255.255.252
+ ip nat inside
+ ip ospf authentication message-digest
+ ip ospf message-digest-key 1 md5 7 0524353F077F6B2A
+ serial restart-delay 0
+!
+!CONNECT ISP-ROUTER
+interface Serial3/2
+ ip address 11.0.0.1 255.255.255.252
+ ip nat outside
+ serial restart-delay 0
+!
+interface Serial3/3
+ no ip address
+ shutdown
+ serial restart-delay 0
+!
+router ospf 1
+ router-id 1.1.1.1
+ passive-interface default
+ no passive-interface GigabitEthernet0/0
+ no passive-interface GigabitEthernet1/0
+ no passive-interface Serial3/0
+ no passive-interface Serial3/1
+ network 10.10.100.0 0.0.0.3 area 0
+ network 172.16.100.0 0.0.0.3 area 0
+ network 192.168.60.0 0.0.0.3 area 0
+ network 192.168.61.0 0.0.0.3 area 0
+ default-information originate
+!
+ip nat inside source list NAT-G-ACC interface Serial3/2 overload
+ip forward-protocol nd
+!
+!
+no ip http server
+no ip http secure-server
+ip route 0.0.0.0 0.0.0.0 11.0.0.2
+!
+ip access-list standard NAT-G-ACC
+ permit 192.168.0.0 0.0.1.255
+ permit 172.16.0.0 0.0.0.255
+ permit 10.0.0.0 0.0.0.255
+ip access-list standard REMOTE-SSH
+ permit 192.168.1.0 0.0.0.31
+ permit 192.168.1.48 0.0.0.15
+ deny   any
+!
+!
+!
+!
+!
+!
+control-plane
+!
+privilege exec level 10 traceroute
+privilege exec level 5 ping
+privilege exec level 10 show spanning-tree
+privilege exec level 5 show ip ospf neighbor
+privilege exec level 10 show ip ospf interface
+privilege exec level 5 show ip ospf
+privilege exec level 10 show ip dhcp pool
+privilege exec level 10 show ip dhcp binding
+privilege exec level 10 show ip dhcp
+privilege exec level 10 show ip route
+privilege exec level 5 show ip interface brief
+privilege exec level 5 show ip interface
+privilege exec level 5 show ip
+privilege exec level 5 show arp
+privilege exec level 5 show standby brief
+privilege exec level 5 show standby GigabitEthernet2/0 brief
+privilege exec level 5 show standby GigabitEthernet1/0 brief
+privilege exec level 5 show standby GigabitEthernet0/0 brief
+privilege exec level 5 show standby Ethernet0/0 brief
+privilege exec level 5 show standby
+privilege exec level 10 show startup-config
+privilege exec level 10 show running-config
+privilege exec level 5 show logging
+privilege exec level 5 show interfaces
+privilege exec level 5 show
+!
+line con 0
+ exec-timeout 0 0
+ privilege level 15
+ logging synchronous
+ stopbits 1
+line aux 0
+ exec-timeout 0 0
+ privilege level 15
+ logging synchronous
+ stopbits 1
+line vty 0 4
+ access-class REMOTE-SSH in
+ exec-timeout 0 0
+ logging synchronous
+ transport input ssh
+line vty 5 15
+ access-class REMOTE-SSH in
+ exec-timeout 0 0
+ logging synchronous
+ transport input ssh
+!
+ntp master
+!
+end
+
+HQ-ED#
+HQ-ED#
+HQ-ED#
+HQ-ED#
+HQ-ED#
+
